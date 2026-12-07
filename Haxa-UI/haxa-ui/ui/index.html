@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haxa 2.0</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Unlock / create master password -->
+<main id="lock-view" class="lock">
+  <form id="lock-form" class="lock-card" autocomplete="off">
+    <div class="brand">Haxa <span>2.0</span></div>
+    <h1 id="lock-title">Unlock your vault</h1>
+    <p id="lock-sub" class="muted"></p>
+
+    <div class="field">
+      <label for="master">Master password</label>
+      <div class="with-btn">
+        <input id="master" type="password" required>
+        <button type="button" class="ghost toggle" data-target="master">Show</button>
+      </div>
+    </div>
+    <div class="field" id="confirm-field" hidden>
+      <label for="master2">Repeat master password</label>
+      <input id="master2" type="password">
+    </div>
+
+    <button id="lock-submit" class="primary wide" type="submit">Unlock</button>
+    <p id="lock-msg" class="msg" role="alert"></p>
+    <p class="fine">Hardened Access eXchange &amp; Authentication. Everything stays on this computer.</p>
+  </form>
+</main>
+
+<!-- Main app -->
+<div id="app-view" class="app" hidden>
+  <aside class="side">
+    <div class="brand">Haxa <span>2.0</span></div>
+    <nav class="nav">
+      <button data-view="generate">Generate</button>
+      <button data-view="search">Search</button>
+      <button data-view="update">Update</button>
+      <button data-view="history">Saved list</button>
+      <button data-view="about">About</button>
+    </nav>
+    <div class="side-foot">
+      <button id="btn-lock" class="ghost wide">Lock vault</button>
+      <button id="btn-exit" class="ghost wide">Exit</button>
+    </div>
+  </aside>
+
+  <section class="content">
+
+    <div class="view" id="view-generate" hidden>
+      <h2>Generate a password</h2>
+      <p class="muted">Pick a length and a type. Tick save and it goes into your encrypted vault.</p>
+      <form id="gen-form" class="stack" autocomplete="off">
+        <div class="field">
+          <label for="gen-usecase">What is it for?</label>
+          <input id="gen-usecase" placeholder="e.g. Roblox, Gmail, Netflix">
+        </div>
+        <div class="field short">
+          <label for="gen-length">Length (1 to 100)</label>
+          <input id="gen-length" type="number" min="1" max="100" value="16">
+        </div>
+        <fieldset class="seg">
+          <legend>Type</legend>
+          <label><input type="radio" name="mode" value="normal" checked><span>Normal <small>letters and numbers</small></span></label>
+          <label><input type="radio" name="mode" value="complex"><span>Complex <small>adds symbols</small></span></label>
+        </fieldset>
+        <label class="check"><input id="gen-save" type="checkbox" checked> Save to vault</label>
+        <div class="row"><button class="primary" type="submit">Generate</button></div>
+        <p id="gen-msg" class="msg" role="alert"></p>
+      </form>
+      <div id="gen-out" class="output" hidden>
+        <code id="gen-pass"></code>
+        <button class="secondary" id="gen-copy" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-search" hidden>
+      <h2>Search your passwords</h2>
+      <p class="muted">Type the name you saved it under. Close spellings work too.</p>
+      <form id="search-form" class="row grow" autocomplete="off">
+        <input id="search-q" placeholder="Search by name" aria-label="Search by name">
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <p id="search-msg" class="msg" role="alert"></p>
+      <ul id="search-results" class="list"></ul>
+    </div>
+
+    <div class="view" id="view-update" hidden>
+      <h2>Update a password</h2>
+      <p class="muted">Make a saved password longer or stronger without starting over.</p>
+      <form id="upd-form" class="stack" autocomplete="off">
+        <div class="field">
+          <label for="upd-select">Which password?</label>
+          <select id="upd-select"></select>
+        </div>
+        <fieldset class="seg">
+          <legend>Change</legend>
+          <label><input type="radio" name="kind" value="length" checked><span>Add length <small>4 more characters</small></span></label>
+          <label><input type="radio" name="kind" value="complexity"><span>Add complexity <small>3 capitals or symbols</small></span></label>
+        </fieldset>
+        <div class="row"><button class="primary" type="submit">Update password</button></div>
+        <p id="upd-msg" class="msg" role="alert"></p>
+      </form>
+      <div id="upd-out" class="output" hidden>
+        <code id="upd-pass"></code>
+        <button class="secondary" id="upd-copy" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-history" hidden>
+      <h2>Saved list</h2>
+      <p class="muted">Only the names are shown here. Passwords stay hidden until you search for them.</p>
+      <ul id="history-list" class="list"></ul>
+    </div>
+
+    <div class="view" id="view-about" hidden>
+      <h2>About Haxa</h2>
+      <div class="prose">
+        <p>Haxa is an offline password manager built by a 16-year-old developer. There is no company behind it and nothing is sent over the internet.</p>
+        <p>Your passwords are encrypted with a key made from your master password. Wrong guesses are limited to three, then the vault locks for 15 minutes.</p>
+        <p><strong>There is no password reset.</strong> If you forget the master password, the saved passwords cannot be recovered. Write it down on paper and keep it somewhere safe.</p>
+        <p>The software may still have security issues. Keep Windows updated and use a trusted antivirus.</p>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<!-- First-run agreement -->
+<dialog id="agreement">
+  <h2>Before you start</h2>
+  <div class="prose scroll">
+    <p>Haxa was made entirely by one 16-year-old developer as a personal project. There is no team or company behind it.</p>
+    <p>It is an offline tool that generates, encrypts and stores your passwords on this computer.</p>
+    <p><strong>There is no “forgot password” option.</strong> If you lose your master password you lose access to everything. Write it down and store it safely.</p>
+    <p>Because it is offline, its security depends on your PC. Keep Windows updated, use a reliable antivirus and avoid suspicious downloads.</p>
+    <p>If you are not comfortable taking that responsibility, choose “Close app”.</p>
+  </div>
+  <div class="row end">
+    <button id="agree-no" class="secondary" type="button">Close app</button>
+    <button id="agree-yes" class="primary" type="button">I understand, continue</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
